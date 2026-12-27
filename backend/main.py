@@ -1,13 +1,29 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from dna_function import gc_content, reverse_complement, transcription, count_nucleotides, total_nucleotides, translate_dna, orf_finder
 #python -m uvicorn main:app --reload
 
+DEFAULT_ORIGINS = [
+    "http://localhost:5173",
+    "http://localhost:5174",
+]
+
+raw_origins = os.getenv("ALLOWED_ORIGINS", "") or os.getenv("FRONTEND_URL", "")
+env_origins = [
+    origin.strip().rstrip("/")
+    for origin in raw_origins.split(",")
+    if origin.strip()
+]
+
+allow_all_origins = "*" in env_origins
+allowed_origins = ["*"] if allow_all_origins else list(dict.fromkeys(DEFAULT_ORIGINS + env_origins))
+
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:5174"], 
-    allow_credentials=True,
+    allow_origins=allowed_origins,
+    allow_credentials=not allow_all_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
