@@ -1,5 +1,4 @@
 import {
-  Activity,
   BookOpen,
   Dna,
   LayoutDashboard,
@@ -7,7 +6,6 @@ import {
   X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { API_BASE_URL } from '@/api/dnaApi';
 
 export type NavSection = 'analyzer' | 'overview' | 'docs';
 
@@ -17,7 +15,6 @@ interface SidebarProps {
   activeSection: NavSection;
   onSelectSection: (section: NavSection) => void;
   backendStatus: BackendStatus;
-  backendMessage?: string;
   onCheckHealth: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
@@ -33,7 +30,6 @@ export function Sidebar({
   activeSection,
   onSelectSection,
   backendStatus,
-  backendMessage,
   onCheckHealth,
   mobileOpen,
   onCloseMobile,
@@ -50,7 +46,7 @@ export function Sidebar({
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 transition-transform duration-200 lg:static lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0',
           mobileOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
@@ -131,8 +127,8 @@ export function Sidebar({
                   )}
                 />
                 <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                  {backendStatus === 'online' && 'FastAPI Connected'}
-                  {backendStatus === 'offline' && 'Backend Offline'}
+                  {backendStatus === 'online' && 'API Connected'}
+                  {backendStatus === 'offline' && 'API Offline'}
                   {backendStatus === 'checking' && 'Checking API...'}
                 </span>
               </div>
@@ -140,8 +136,8 @@ export function Sidebar({
                 type="button"
                 onClick={onCheckHealth}
                 className="rounded p-1 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer"
-                title="Refresh backend connection"
-                aria-label="Refresh backend connection"
+                title="Refresh connection"
+                aria-label="Refresh connection"
               >
                 <RefreshCw
                   className={cn(
@@ -151,17 +147,6 @@ export function Sidebar({
                 />
               </button>
             </div>
-            <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">
-              <Activity className="h-3 w-3 shrink-0 text-slate-400 dark:text-slate-500" />
-              <span className="truncate" title={API_BASE_URL}>
-                {API_BASE_URL}
-              </span>
-            </div>
-            {backendMessage && backendStatus === 'online' && (
-              <p className="mt-1 text-[11px] text-emerald-700 dark:text-emerald-400 truncate">
-                {backendMessage}
-              </p>
-            )}
           </div>
         </div>
       </aside>

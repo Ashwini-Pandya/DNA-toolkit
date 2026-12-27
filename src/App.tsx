@@ -42,7 +42,6 @@ export function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [backendStatus, setBackendStatus] = useState<BackendStatus>('checking');
-  const [backendMessage, setBackendMessage] = useState<string>('');
 
   const [sequence, setSequence] = useState<string>('');
   const [selectedOps, setSelectedOps] =
@@ -57,12 +56,10 @@ export function App() {
   const checkBackendHealth = useCallback(async () => {
     setBackendStatus('checking');
     try {
-      const res = await dnaApi.checkHealth();
+      await dnaApi.checkHealth();
       setBackendStatus('online');
-      setBackendMessage(res.message);
     } catch {
       setBackendStatus('offline');
-      setBackendMessage('');
     }
   }, []);
 
@@ -70,15 +67,13 @@ export function App() {
     let active = true;
     dnaApi
       .checkHealth()
-      .then((res) => {
+      .then(() => {
         if (!active) return;
         setBackendStatus('online');
-        setBackendMessage(res.message);
       })
       .catch(() => {
         if (!active) return;
         setBackendStatus('offline');
-        setBackendMessage('');
       });
     return () => {
       active = false;
@@ -182,7 +177,6 @@ export function App() {
         activeSection={activeSection}
         onSelectSection={setActiveSection}
         backendStatus={backendStatus}
-        backendMessage={backendMessage}
         onCheckHealth={() => void checkBackendHealth()}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
